@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "schema_version": 1
+  },
+  "properties": {
+    "state": {
+      "type": "keyword"
+    },
+    "task_type": {
+      "type": "keyword"
+    },
+    "create_time": {
+      "type": "date",
+      "format": "strict_date_time||epoch_millis"
+    },
+    "last_update_time": {
+      "type": "date",
+      "format": "strict_date_time||epoch_millis"
+    },
+    "index_name": {
+      "type": "keyword"
+    },
+    "field_name": {
+      "type": "keyword"
+    },
+    "model_id": {
+      "type": "keyword"
+    },
+    "error": {
+      "type": "text"
+    },
+    "tenant_id": {
+      "type": "keyword"
+    },
+    "index_id": {
+      "type": "keyword"
+    }
+  }
+}

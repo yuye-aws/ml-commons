@@ -46,6 +46,7 @@ public class CommonValue {
     public static final String ML_MODEL_GROUP_INDEX = ".plugins-ml-model-group";
     public static final String ML_MODEL_INDEX = ".plugins-ml-model";
     public static final String ML_TASK_INDEX = ".plugins-ml-task";
+    public static final String ML_FINE_TUNE_TASK_INDEX = ".plugins-ml-fine-tune-task";
     public static final String ML_CONNECTOR_INDEX = ".plugins-ml-connector";
     public static final String ML_CONFIG_INDEX = ".plugins-ml-config";
     public static final String ML_CONTROLLER_INDEX = ".plugins-ml-controller";
@@ -71,6 +72,7 @@ public class CommonValue {
     public static final String ML_MODEL_GROUP_INDEX_MAPPING_PATH = "index-mappings/ml_model_group.json";
     public static final String ML_MODEL_INDEX_MAPPING_PATH = "index-mappings/ml_model.json";
     public static final String ML_TASK_INDEX_MAPPING_PATH = "index-mappings/ml_task.json";
+    public static final String ML_FINE_TUNE_TASK_INDEX_MAPPING_PATH = "index-mappings/ml_fine_tune_task.json";
     public static final String ML_CONNECTOR_INDEX_MAPPING_PATH = "index-mappings/ml_connector.json";
     public static final String ML_CONFIG_INDEX_MAPPING_PATH = "index-mappings/ml_config.json";
     public static final String ML_CONTROLLER_INDEX_MAPPING_PATH = "index-mappings/ml_controller.json";

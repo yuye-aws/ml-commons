@@ -145,6 +145,10 @@ public class MLIndicesHandler {
         initMLIndexIfAbsent(MLIndex.JOBS, listener);
     }
 
+    public void initMLFineTuneTaskIndex(ActionListener<Boolean> listener) {
+        initMLIndexIfAbsent(MLIndex.FINE_TUNE_TASK, listener);
+    }
+
     public void initMLAgentIndex(ActionListener<Boolean> listener) {
         initMLIndexIfAbsent(MLIndex.AGENT, listener);
     }

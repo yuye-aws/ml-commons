@@ -92,6 +92,10 @@ import org.opensearch.ml.action.deploy.TransportDeployModelAction;
 import org.opensearch.ml.action.deploy.TransportDeployModelOnNodeAction;
 import org.opensearch.ml.action.execute.TransportExecuteStreamTaskAction;
 import org.opensearch.ml.action.execute.TransportExecuteTaskAction;
+import org.opensearch.ml.action.finetune.CreateFineTuneTaskTransportAction;
+import org.opensearch.ml.action.finetune.GetFineTuneTaskTransportAction;
+import org.opensearch.ml.action.finetune.SearchFineTuneTaskTransportAction;
+import org.opensearch.ml.action.finetune.UpdateFineTuneTaskTransportAction;
 import org.opensearch.ml.action.forward.TransportForwardAction;
 import org.opensearch.ml.action.handler.MLSearchHandler;
 import org.opensearch.ml.action.mcpserver.McpStatelessServerHolder;
@@ -201,6 +205,10 @@ import org.opensearch.ml.common.transport.deploy.MLDeployModelAction;
 import org.opensearch.ml.common.transport.deploy.MLDeployModelOnNodeAction;
 import org.opensearch.ml.common.transport.execute.MLExecuteStreamTaskAction;
 import org.opensearch.ml.common.transport.execute.MLExecuteTaskAction;
+import org.opensearch.ml.common.transport.finetune.MLFineTuneTaskCreateAction;
+import org.opensearch.ml.common.transport.finetune.MLFineTuneTaskGetAction;
+import org.opensearch.ml.common.transport.finetune.MLFineTuneTaskSearchAction;
+import org.opensearch.ml.common.transport.finetune.MLFineTuneTaskUpdateAction;
 import org.opensearch.ml.common.transport.forward.MLForwardAction;
 import org.opensearch.ml.common.transport.indexInsight.MLIndexInsightConfigGetAction;
 import org.opensearch.ml.common.transport.indexInsight.MLIndexInsightConfigPutAction;
@@ -330,6 +338,7 @@ import org.opensearch.ml.rest.RestMLCancelBatchJobAction;
 import org.opensearch.ml.rest.RestMLCreateConnectorAction;
 import org.opensearch.ml.rest.RestMLCreateContextManagementTemplateAction;
 import org.opensearch.ml.rest.RestMLCreateControllerAction;
+import org.opensearch.ml.rest.RestMLCreateFineTuneTaskAction;
 import org.opensearch.ml.rest.RestMLCreateMemoryContainerAction;
 import org.opensearch.ml.rest.RestMLCreateSessionAction;
 import org.opensearch.ml.rest.RestMLDeleteAgentAction;
@@ -350,6 +359,7 @@ import org.opensearch.ml.rest.RestMLGetConfigAction;
 import org.opensearch.ml.rest.RestMLGetConnectorAction;
 import org.opensearch.ml.rest.RestMLGetContextManagementTemplateAction;
 import org.opensearch.ml.rest.RestMLGetControllerAction;
+import org.opensearch.ml.rest.RestMLGetFineTuneTaskAction;
 import org.opensearch.ml.rest.RestMLGetIndexInsightAction;
 import org.opensearch.ml.rest.RestMLGetIndexInsightConfigAction;
 import org.opensearch.ml.rest.RestMLGetMemoryAction;
@@ -371,6 +381,7 @@ import org.opensearch.ml.rest.RestMLRegisterModelGroupAction;
 import org.opensearch.ml.rest.RestMLRegisterModelMetaAction;
 import org.opensearch.ml.rest.RestMLSearchAgentAction;
 import org.opensearch.ml.rest.RestMLSearchConnectorAction;
+import org.opensearch.ml.rest.RestMLSearchFineTuneTaskAction;
 import org.opensearch.ml.rest.RestMLSearchMemoriesAction;
 import org.opensearch.ml.rest.RestMLSearchMemoryContainerAction;
 import org.opensearch.ml.rest.RestMLSearchModelAction;
@@ -385,6 +396,7 @@ import org.opensearch.ml.rest.RestMLUpdateAgentAction;
 import org.opensearch.ml.rest.RestMLUpdateConnectorAction;
 import org.opensearch.ml.rest.RestMLUpdateContextManagementTemplateAction;
 import org.opensearch.ml.rest.RestMLUpdateControllerAction;
+import org.opensearch.ml.rest.RestMLUpdateFineTuneTaskAction;
 import org.opensearch.ml.rest.RestMLUpdateMemoryAction;
 import org.opensearch.ml.rest.RestMLUpdateMemoryContainerAction;
 import org.opensearch.ml.rest.RestMLUpdateModelAction;
@@ -555,6 +567,10 @@ public class MachineLearningPlugin extends Plugin
                 new ActionHandler<>(MLTaskGetAction.INSTANCE, GetTaskTransportAction.class),
                 new ActionHandler<>(MLTaskDeleteAction.INSTANCE, DeleteTaskTransportAction.class),
                 new ActionHandler<>(MLTaskSearchAction.INSTANCE, SearchTaskTransportAction.class),
+                new ActionHandler<>(MLFineTuneTaskCreateAction.INSTANCE, CreateFineTuneTaskTransportAction.class),
+                new ActionHandler<>(MLFineTuneTaskGetAction.INSTANCE, GetFineTuneTaskTransportAction.class),
+                new ActionHandler<>(MLFineTuneTaskSearchAction.INSTANCE, SearchFineTuneTaskTransportAction.class),
+                new ActionHandler<>(MLFineTuneTaskUpdateAction.INSTANCE, UpdateFineTuneTaskTransportAction.class),
                 new ActionHandler<>(MLProfileAction.INSTANCE, MLProfileTransportAction.class),
                 new ActionHandler<>(MLRegisterModelAction.INSTANCE, TransportRegisterModelAction.class),
                 new ActionHandler<>(MLDeployModelAction.INSTANCE, TransportDeployModelAction.class),
@@ -1022,6 +1038,10 @@ public class MachineLearningPlugin extends Plugin
         RestMLGetTaskAction restMLGetTaskAction = new RestMLGetTaskAction(mlFeatureEnabledSetting);
         RestMLDeleteTaskAction restMLDeleteTaskAction = new RestMLDeleteTaskAction(mlFeatureEnabledSetting);
         RestMLSearchTaskAction restMLSearchTaskAction = new RestMLSearchTaskAction(mlFeatureEnabledSetting);
+        RestMLCreateFineTuneTaskAction restMLCreateFineTuneTaskAction = new RestMLCreateFineTuneTaskAction(mlFeatureEnabledSetting);
+        RestMLGetFineTuneTaskAction restMLGetFineTuneTaskAction = new RestMLGetFineTuneTaskAction(mlFeatureEnabledSetting);
+        RestMLSearchFineTuneTaskAction restMLSearchFineTuneTaskAction = new RestMLSearchFineTuneTaskAction(mlFeatureEnabledSetting);
+        RestMLUpdateFineTuneTaskAction restMLUpdateFineTuneTaskAction = new RestMLUpdateFineTuneTaskAction(mlFeatureEnabledSetting);
         RestMLProfileAction restMLProfileAction = new RestMLProfileAction(clusterService);
         RestMLRegisterModelAction restMLRegisterModelAction = new RestMLRegisterModelAction(
             clusterService,
@@ -1143,6 +1163,10 @@ public class MachineLearningPlugin extends Plugin
                 restMLGetTaskAction,
                 restMLDeleteTaskAction,
                 restMLSearchTaskAction,
+                restMLCreateFineTuneTaskAction,
+                restMLGetFineTuneTaskAction,
+                restMLSearchFineTuneTaskAction,
+                restMLUpdateFineTuneTaskAction,
                 restMLProfileAction,
                 restMLRegisterModelAction,
                 restMLRegisterAgentAction,
@@ -1556,6 +1580,7 @@ public class MachineLearningPlugin extends Plugin
         systemIndexDescriptors.add(new SystemIndexDescriptor(MCP_SESSION_MANAGEMENT_INDEX, "ML Commons MCP session management Index"));
         systemIndexDescriptors.add(new SystemIndexDescriptor(MCP_TOOLS_INDEX, "ML Commons MCP tools Index"));
         systemIndexDescriptors.add(new SystemIndexDescriptor(ML_JOBS_INDEX, "ML Commons Jobs Index"));
+        systemIndexDescriptors.add(new SystemIndexDescriptor(ML_FINE_TUNE_TASK_INDEX, "ML Commons Fine Tune Task Index"));
         systemIndexDescriptors.add(new SystemIndexDescriptor(ML_AGENTIC_MEMORY_INDEX_PATTERN, "ML Commons Agentic Memory Index Pattern"));
         systemIndexDescriptors
             .add(new SystemIndexDescriptor(ML_CONTEXT_MANAGEMENT_TEMPLATES_INDEX, "ML Commons Context Management Index "));

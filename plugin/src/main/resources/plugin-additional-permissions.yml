@@ -18,6 +18,7 @@ index_permissions:
       - ".plugins-ml-mcp-session-management"
       - ".plugins-ml-mcp-tools"
       - ".plugins-ml-jobs"
+      - ".plugins-ml-fine-tune-task"
     allowed_actions:
       - "indices:data/write/index*"
       - "indices:data/read*"
