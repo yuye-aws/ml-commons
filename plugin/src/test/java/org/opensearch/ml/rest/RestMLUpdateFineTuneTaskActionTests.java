@@ -87,7 +87,7 @@ public class RestMLUpdateFineTuneTaskActionTests extends OpenSearchTestCase {
         assertNotNull(routes);
         assertFalse(routes.isEmpty());
         RestHandler.Route route = routes.get(0);
-        assertEquals(RestRequest.Method.POST, route.getMethod());
+        assertEquals(RestRequest.Method.PUT, route.getMethod());
         assertEquals("/_plugins/_ml/fine_tune/tasks/{task_id}", route.getPath());
     }
 
@@ -120,7 +120,7 @@ public class RestMLUpdateFineTuneTaskActionTests extends OpenSearchTestCase {
     }
 
     private RestRequest getRestRequest() {
-        RestRequest.Method method = RestRequest.Method.POST;
+        RestRequest.Method method = RestRequest.Method.PUT;
         String requestContent = "{\"state\":\"COMPLETED\"}";
         Map<String, String> params = new HashMap<>();
         params.put("task_id", "test_task_id");
@@ -132,7 +132,7 @@ public class RestMLUpdateFineTuneTaskActionTests extends OpenSearchTestCase {
     }
 
     private RestRequest getRestRequestWithEmptyContent() {
-        RestRequest.Method method = RestRequest.Method.POST;
+        RestRequest.Method method = RestRequest.Method.PUT;
         Map<String, String> params = new HashMap<>();
         params.put("task_id", "test_task_id");
         return new FakeRestRequest.Builder(NamedXContentRegistry.EMPTY)
@@ -143,7 +143,7 @@ public class RestMLUpdateFineTuneTaskActionTests extends OpenSearchTestCase {
     }
 
     private RestRequest getRestRequestWithNullId() {
-        RestRequest.Method method = RestRequest.Method.POST;
+        RestRequest.Method method = RestRequest.Method.PUT;
         String requestContent = "{\"state\":\"COMPLETED\"}";
         Map<String, String> params = new HashMap<>();
         return new FakeRestRequest.Builder(NamedXContentRegistry.EMPTY)

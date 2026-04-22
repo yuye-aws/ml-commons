@@ -44,7 +44,7 @@ public class RestMLUpdateFineTuneTaskAction extends BaseRestHandler {
     @Override
     public List<Route> routes() {
         return ImmutableList
-            .of(new Route(RestRequest.Method.POST, String.format(Locale.ROOT, "%s/fine_tune/tasks/{%s}", ML_BASE_URI, PARAMETER_TASK_ID)));
+            .of(new Route(RestRequest.Method.PUT, String.format(Locale.ROOT, "%s/fine_tune/tasks/{%s}", ML_BASE_URI, PARAMETER_TASK_ID)));
     }
 
     @Override

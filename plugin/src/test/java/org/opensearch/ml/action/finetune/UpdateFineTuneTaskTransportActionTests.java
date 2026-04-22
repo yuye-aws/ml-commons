@@ -25,6 +25,7 @@ import org.opensearch.common.settings.Settings;
 import org.opensearch.common.util.concurrent.ThreadContext;
 import org.opensearch.core.action.ActionListener;
 import org.opensearch.core.index.shard.ShardId;
+import org.opensearch.index.IndexNotFoundException;
 import org.opensearch.ml.common.MLTaskState;
 import org.opensearch.ml.common.settings.MLFeatureEnabledSetting;
 import org.opensearch.ml.common.transport.finetune.MLFineTuneTaskUpdateRequest;
@@ -157,5 +158,70 @@ public class UpdateFineTuneTaskTransportActionTests extends OpenSearchTestCase {
         ArgumentCaptor<UpdateResponse> argumentCaptor = ArgumentCaptor.forClass(UpdateResponse.class);
         verify(actionListener).onResponse(argumentCaptor.capture());
         assertEquals(DocWriteResponse.Result.CREATED, argumentCaptor.getValue().getResult());
+    }
+
+    @Test
+    public void testDoExecute_DocumentMissing() {
+        String taskId = "non_existent_task_id";
+
+        MLFineTuneTaskUpdateRequest updateRequest = MLFineTuneTaskUpdateRequest
+            .builder()
+            .taskId(taskId)
+            .state(MLTaskState.COMPLETED)
+            .build();
+
+        doAnswer(invocation -> {
+            ActionListener<UpdateResponse> listener = invocation.getArgument(1);
+            listener.onFailure(new RuntimeException("[" + taskId + "]: document missing"));
+            return null;
+        }).when(client).update(any(), any());
+
+        updateFineTuneTaskTransportAction.doExecute(task, updateRequest, actionListener);
+        ArgumentCaptor<Exception> argumentCaptor = ArgumentCaptor.forClass(Exception.class);
+        verify(actionListener).onFailure(argumentCaptor.capture());
+    }
+
+    @Test
+    public void testDoExecute_IndexNotFound() {
+        String taskId = "test_task_id";
+
+        MLFineTuneTaskUpdateRequest updateRequest = MLFineTuneTaskUpdateRequest
+            .builder()
+            .taskId(taskId)
+            .state(MLTaskState.COMPLETED)
+            .build();
+
+        doAnswer(invocation -> {
+            ActionListener<UpdateResponse> listener = invocation.getArgument(1);
+            listener.onFailure(new IndexNotFoundException(ML_FINE_TUNE_TASK_INDEX));
+            return null;
+        }).when(client).update(any(), any());
+
+        updateFineTuneTaskTransportAction.doExecute(task, updateRequest, actionListener);
+        ArgumentCaptor<Exception> argumentCaptor = ArgumentCaptor.forClass(Exception.class);
+        verify(actionListener).onFailure(argumentCaptor.capture());
+    }
+
+    @Test
+    public void testDoExecute_WithStateAndError() {
+        String taskId = "test_task_id";
+
+        MLFineTuneTaskUpdateRequest updateRequest = MLFineTuneTaskUpdateRequest
+            .builder()
+            .taskId(taskId)
+            .state(MLTaskState.FAILED)
+            .error("Insufficient training data")
+            .build();
+
+        doAnswer(invocation -> {
+            ActionListener<UpdateResponse> listener = invocation.getArgument(1);
+            listener.onResponse(updateResponse);
+            return null;
+        }).when(client).update(any(), any());
+
+        updateFineTuneTaskTransportAction.doExecute(task, updateRequest, actionListener);
+        ArgumentCaptor<UpdateResponse> argumentCaptor = ArgumentCaptor.forClass(UpdateResponse.class);
+        verify(actionListener).onResponse(argumentCaptor.capture());
+        assertEquals(DocWriteResponse.Result.UPDATED, argumentCaptor.getValue().getResult());
     }
 }
