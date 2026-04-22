@@ -84,7 +84,7 @@ public class UpdateFineTuneTaskTransportAction extends HandledTransportAction<Ac
         }
 
         FetchSourceContext fetchSourceContext = new FetchSourceContext(true, Strings.EMPTY_ARRAY, Strings.EMPTY_ARRAY);
-        GetDataObjectRequest getDataObjectRequest = x
+        GetDataObjectRequest getDataObjectRequest = GetDataObjectRequest
             .builder()
             .index(ML_FINE_TUNE_TASK_INDEX)
             .id(taskId)
@@ -99,9 +99,7 @@ public class UpdateFineTuneTaskTransportAction extends HandledTransportAction<Ac
                     Exception cause = SdkClientUtils.unwrapAndConvertToException(throwable);
                     log.error("Failed to find fine tune task to update with ID {}", taskId, cause);
                     wrappedListener
-                        .onFailure(
-                            new OpenSearchStatusException("Failed to find fine tune task: " + taskId, RestStatus.NOT_FOUND)
-                        );
+                        .onFailure(new OpenSearchStatusException("Failed to find fine tune task: " + taskId, RestStatus.NOT_FOUND));
                 } else {
                     processGetResponseAndUpdate(r, taskId, tenantId, updateRequest, wrappedListener);
                 }
@@ -133,8 +131,7 @@ public class UpdateFineTuneTaskTransportAction extends HandledTransportAction<Ac
                 ensureExpectedToken(XContentParser.Token.START_OBJECT, parser.nextToken(), parser);
                 MLFineTuneTask mlFineTuneTask = MLFineTuneTask.parse(parser);
 
-                if (!TenantAwareHelper
-                    .validateTenantResource(mlFeatureEnabledSetting, tenantId, mlFineTuneTask.getTenantId(), listener)) {
+                if (!TenantAwareHelper.validateTenantResource(mlFeatureEnabledSetting, tenantId, mlFineTuneTask.getTenantId(), listener)) {
                     return;
                 }
             }
@@ -190,10 +187,7 @@ public class UpdateFineTuneTaskTransportAction extends HandledTransportAction<Ac
                     log.error("Failed to update the fine tune task with ID: {}", taskId);
                     listener
                         .onFailure(
-                            new OpenSearchStatusException(
-                                "Failed to update fine tune task: " + taskId,
-                                RestStatus.INTERNAL_SERVER_ERROR
-                            )
+                            new OpenSearchStatusException("Failed to update fine tune task: " + taskId, RestStatus.INTERNAL_SERVER_ERROR)
                         );
                     return;
                 }
