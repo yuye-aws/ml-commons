@@ -8,6 +8,7 @@ package org.opensearch.ml.rest;
 import static org.opensearch.core.xcontent.XContentParserUtils.ensureExpectedToken;
 import static org.opensearch.ml.plugin.MachineLearningPlugin.ML_BASE_URI;
 import static org.opensearch.ml.utils.RestActionUtils.PARAMETER_TASK_ID;
+import static org.opensearch.ml.utils.RestActionUtils.getParameterId;
 import static org.opensearch.ml.utils.TenantAwareHelper.getTenantID;
 
 import java.io.IOException;
@@ -57,18 +58,14 @@ public class RestMLUpdateFineTuneTaskAction extends BaseRestHandler {
             throw new OpenSearchParseException("Failed to update fine tune task: Request body is empty");
         }
 
-        String taskId = request.param(PARAMETER_TASK_ID);
-        if (taskId == null || taskId.isEmpty()) {
-            throw new OpenSearchParseException("Failed to update fine tune task: id parameter is required");
-        }
+        String taskId = getParameterId(request, PARAMETER_TASK_ID);
         String tenantId = getTenantID(mlFeatureEnabledSetting.isMultiTenancyEnabled(), request);
 
-        try {
-            XContentParser parser = request.contentParser();
+        try (XContentParser parser = request.contentParser()) {
             ensureExpectedToken(XContentParser.Token.START_OBJECT, parser.nextToken(), parser);
             return MLFineTuneTaskUpdateRequest.parse(parser, taskId, tenantId);
-        } catch (IllegalStateException illegalStateException) {
-            throw new OpenSearchParseException(illegalStateException.getMessage());
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            throw new OpenSearchParseException(e.getMessage());
         }
     }
 }

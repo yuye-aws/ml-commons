@@ -13,6 +13,8 @@ import java.io.IOException;
 import org.junit.Test;
 import org.opensearch.common.io.stream.BytesStreamOutput;
 import org.opensearch.common.xcontent.XContentType;
+import org.opensearch.core.action.ActionResponse;
+import org.opensearch.core.common.io.stream.StreamOutput;
 import org.opensearch.core.xcontent.MediaTypeRegistry;
 import org.opensearch.core.xcontent.ToXContent;
 import org.opensearch.core.xcontent.XContentBuilder;
@@ -48,9 +50,13 @@ public class MLFineTuneTaskCreateResponseTests {
     @Test
     public void fromActionResponse_FromOther() throws IOException {
         MLFineTuneTaskCreateResponse response = new MLFineTuneTaskCreateResponse("test_task_id");
-        BytesStreamOutput bytesStreamOutput = new BytesStreamOutput();
-        response.writeTo(bytesStreamOutput);
-        MLFineTuneTaskCreateResponse parsedResponse = new MLFineTuneTaskCreateResponse(bytesStreamOutput.bytes().streamInput());
-        assertEquals("test_task_id", parsedResponse.getTaskId());
+        ActionResponse actionResponse = new ActionResponse() {
+            @Override
+            public void writeTo(StreamOutput out) throws IOException {
+                response.writeTo(out);
+            }
+        };
+        MLFineTuneTaskCreateResponse result = MLFineTuneTaskCreateResponse.fromActionResponse(actionResponse);
+        assertEquals("test_task_id", result.getTaskId());
     }
 }

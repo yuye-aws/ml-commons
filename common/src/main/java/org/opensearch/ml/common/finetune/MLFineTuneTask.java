@@ -205,10 +205,18 @@ public class MLFineTuneTask implements ToXContentObject, Writeable {
                     fieldName = parser.text();
                     break;
                 case CREATE_TIME_FIELD:
-                    createTime = Instant.ofEpochMilli(parser.longValue());
+                    if (parser.currentToken() == XContentParser.Token.VALUE_NUMBER) {
+                        createTime = Instant.ofEpochMilli(parser.longValue());
+                    } else {
+                        createTime = Instant.parse(parser.text());
+                    }
                     break;
                 case LAST_UPDATE_TIME_FIELD:
-                    lastUpdateTime = Instant.ofEpochMilli(parser.longValue());
+                    if (parser.currentToken() == XContentParser.Token.VALUE_NUMBER) {
+                        lastUpdateTime = Instant.ofEpochMilli(parser.longValue());
+                    } else {
+                        lastUpdateTime = Instant.parse(parser.text());
+                    }
                     break;
                 case ERROR_FIELD:
                     error = parser.text();

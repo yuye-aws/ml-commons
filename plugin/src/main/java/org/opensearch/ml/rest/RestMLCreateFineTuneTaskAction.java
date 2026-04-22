@@ -57,12 +57,11 @@ public class RestMLCreateFineTuneTaskAction extends BaseRestHandler {
 
         String tenantId = getTenantID(mlFeatureEnabledSetting.isMultiTenancyEnabled(), request);
 
-        try {
-            XContentParser parser = request.contentParser();
+        try (XContentParser parser = request.contentParser()) {
             ensureExpectedToken(XContentParser.Token.START_OBJECT, parser.nextToken(), parser);
             return MLFineTuneTaskCreateRequest.parse(parser, tenantId);
-        } catch (IllegalStateException illegalStateException) {
-            throw new OpenSearchParseException(illegalStateException.getMessage());
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            throw new OpenSearchParseException(e.getMessage());
         }
     }
 }

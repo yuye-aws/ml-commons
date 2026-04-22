@@ -13,9 +13,12 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.opensearch.common.io.stream.BytesStreamOutput;
+import org.opensearch.common.xcontent.LoggingDeprecationHandler;
 import org.opensearch.common.xcontent.XContentType;
+import org.opensearch.core.xcontent.NamedXContentRegistry;
 import org.opensearch.core.xcontent.ToXContent;
 import org.opensearch.core.xcontent.XContentBuilder;
+import org.opensearch.core.xcontent.XContentParser;
 import org.opensearch.ml.common.MLTaskState;
 import org.opensearch.ml.common.TestHelper;
 
@@ -63,6 +66,19 @@ public class MLFineTuneTaskTests {
                     + "\"tenant_id\":\"test_tenant\"}",
                 taskContent
             );
+    }
+
+    @Test
+    public void testParseRoundTrip() throws IOException {
+        XContentBuilder builder = XContentBuilder.builder(XContentType.JSON.xContent());
+        mlFineTuneTask.toXContent(builder, ToXContent.EMPTY_PARAMS);
+        String jsonStr = TestHelper.xContentBuilderToString(builder);
+        XContentParser parser = XContentType.JSON
+            .xContent()
+            .createParser(NamedXContentRegistry.EMPTY, LoggingDeprecationHandler.INSTANCE, jsonStr);
+        parser.nextToken();
+        MLFineTuneTask parsed = MLFineTuneTask.parse(parser);
+        Assert.assertEquals(mlFineTuneTask, parsed);
     }
 
     @Test

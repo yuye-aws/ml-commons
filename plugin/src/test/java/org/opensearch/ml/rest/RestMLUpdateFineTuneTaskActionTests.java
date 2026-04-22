@@ -113,8 +113,8 @@ public class RestMLUpdateFineTuneTaskActionTests extends OpenSearchTestCase {
     }
 
     public void testUpdateFineTuneTaskRequestWithNullId() throws Exception {
-        exceptionRule.expect(OpenSearchParseException.class);
-        exceptionRule.expectMessage("Failed to update fine tune task: id parameter is required");
+        exceptionRule.expect(IllegalArgumentException.class);
+        exceptionRule.expectMessage("Request should contain task_id");
         RestRequest request = getRestRequestWithNullId();
         restMLUpdateFineTuneTaskAction.handleRequest(request, channel, client);
     }
