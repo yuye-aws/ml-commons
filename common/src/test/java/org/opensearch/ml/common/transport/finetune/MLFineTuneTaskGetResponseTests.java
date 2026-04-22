@@ -15,6 +15,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.opensearch.common.io.stream.BytesStreamOutput;
 import org.opensearch.common.xcontent.XContentType;
+import org.opensearch.core.action.ActionResponse;
+import org.opensearch.core.common.io.stream.StreamOutput;
 import org.opensearch.core.xcontent.MediaTypeRegistry;
 import org.opensearch.core.xcontent.ToXContent;
 import org.opensearch.core.xcontent.XContentBuilder;
@@ -83,5 +85,29 @@ public class MLFineTuneTaskGetResponseTests {
                 + "\"tenant_id\":\"test_tenant\"}",
             jsonStr
         );
+    }
+
+    @Test
+    public void fromActionResponse_SameInstance() {
+        MLFineTuneTaskGetResponse response = MLFineTuneTaskGetResponse.builder().mlFineTuneTask(mlFineTuneTask).build();
+        MLFineTuneTaskGetResponse result = MLFineTuneTaskGetResponse.fromActionResponse(response);
+        assertEquals(response, result);
+    }
+
+    @Test
+    public void fromActionResponse_FromOther() throws IOException {
+        MLFineTuneTaskGetResponse response = MLFineTuneTaskGetResponse.builder().mlFineTuneTask(mlFineTuneTask).build();
+        ActionResponse actionResponse = new ActionResponse() {
+            @Override
+            public void writeTo(StreamOutput out) throws IOException {
+                response.writeTo(out);
+            }
+        };
+        MLFineTuneTaskGetResponse result = MLFineTuneTaskGetResponse.fromActionResponse(actionResponse);
+        assertEquals("test_task_id", result.mlFineTuneTask.getTaskId());
+        assertEquals("test_index_id", result.mlFineTuneTask.getIndexId());
+        assertEquals("test_model_id", result.mlFineTuneTask.getModelId());
+        assertEquals(MLFineTuneTaskType.FINE_TUNE, result.mlFineTuneTask.getTaskType());
+        assertEquals(MLTaskState.CREATED, result.mlFineTuneTask.getState());
     }
 }
